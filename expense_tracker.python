@@ -1,0 +1,72 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import os
+import datetime
+
+class ExpenseTracker:
+    def __init__(self, filename="expenses.csv"):
+        self.filename = filename
+        if not os.path.exists(self.filename):
+            df = pd.DataFrame(columns=["Date", "Category", "Description", "Amount"])
+            df.to_csv(self.filename, index=False)
+
+    def add_expense(self):
+        category = input("Enter Category (Food/Travel/Shopping/etc): ")
+        description = input("Enter Description: ")
+        amount = float(input("Enter Amount: "))
+        date = datetime.date.today().strftime("%Y-%m-%d")
+
+        new_expense = pd.DataFrame([[date, category, description, amount]],
+                                   columns=["Date", "Category", "Description", "Amount"])
+        df = pd.read_csv(self.filename)
+        df = pd.concat([df, new_expense], ignore_index=True)
+        df.to_csv(self.filename, index=False)
+        print("✅ Expense Added Successfully!")
+
+    def view_expenses(self):
+        df = pd.read_csv(self.filename)
+        if df.empty:
+            print("No expenses recorded yet.")
+        else:
+            print("\n--- Expense List ---")
+            print(df)
+
+    def summary_by_category(self):
+        df = pd.read_csv(self.filename)
+        if df.empty:
+            print("No data available for summary.")
+            return
+        summary = df.groupby("Category")["Amount"].sum()
+        print("\n--- Expense Summary by Category ---")
+        print(summary)
+
+        # Visualization
+        summary.plot(kind="bar", figsize=(6,4), title="Expenses by Category")
+        plt.xlabel("Category")
+        plt.ylabel("Total Amount")
+        plt.show()
+
+def main():
+    tracker = ExpenseTracker()
+    while True:
+        print("\n=== Personal Expense Tracker ===")
+        print("1. Add Expense")
+        print("2. View All Expenses")
+        print("3. Summary by Category")
+        print("4. Exit")
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            tracker.add_expense()
+        elif choice == "2":
+            tracker.view_expenses()
+        elif choice == "3":
+            tracker.summary_by_category()
+        elif choice == "4":
+            print("Exiting... Goodbye!")
+            break
+        else:
+            print("❌ Invalid choice, try again.")
+
+if __name__ == "__main__":
+    main()
